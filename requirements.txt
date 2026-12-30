@@ -1,0 +1,9 @@
+pandas==3.1.2
+numpy==2.4.6
+statsmodels==0.15.0
+linearmodels==7.1
+matplotlib==3.11.2
+requests==2.34.2
+pyarrow==27.0.0
+openpyxl==3.1.5
+pytest==9.2.0

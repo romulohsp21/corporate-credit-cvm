@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédito corporativo com dados da CVM</title>
+<meta name="description" content="Alavancagem e cobertura de juros das companhias abertas não financeiras do Brasil, 2015–2025, a partir dos dados abertos da CVM (DFP), com dois memorandos de crédito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<style>
+%%CSS%%
+</style>
+<style>
+/* page-specific chart chrome (site/style.css is the shared file and stays unchanged) */
+:root { --s1: #257de0; --s2: #f47230; --grid: #ebe8e1; --axis: #c2c2c2; }
+@media (prefers-color-scheme: dark) { :root { --s1: #338ced; --s2: #e76624; --grid: #2a2f34; --axis: #474747; } }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; }
+.chart text { font-family: var(--sans); font-size: 12px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chart .lbl { fill: var(--ink-2); }
+.chart .gridl { stroke: var(--grid); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .ref { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.chart .xhair { stroke: var(--ink-3); stroke-width: 1; }
+.chart .hit:focus { outline: none; }
+.chart .hit:focus-visible + .bar, .chart .bar.on { opacity: .75; }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.08); min-width: 150px; z-index: 5; display: none; }
+.tip .t { font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.tip .r { display: flex; align-items: center; gap: 8px; color: var(--ink-3); white-space: nowrap; }
+.tip .r b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 52px; }
+.tip .k { display: inline-block; width: 14px; height: 0; border-top: 2px solid; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .ln { width: 18px; border-top: 2px solid; }
+.legend .ln.d { border-top-style: dashed; }
+.legend .sw { width: 14px; height: 10px; border-radius: 2px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+.chart-title { font-size: 14px; font-weight: 600; color: var(--ink); margin: 8px 0 0; }
+input[type=search] { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); width: 260px; max-width: 100%; }
+.controls label { max-width: 100%; min-width: 0; }
+.controls select { max-width: 100%; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.controls output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+.mini { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+.mini .label { font-size: 12px; color: var(--ink-3); }
+.mini .value { font: 700 22px/1.2 var(--serif); color: var(--ink); margin-top: 2px; }
+.muted { color: var(--ink-3); font-size: 13px; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+</style>
+</head>
+<body>
+<main>
+<header class="page">
+  <div class="kicker">Crédito · Empresas</div>
+  <h1>Crédito corporativo com dados da CVM</h1>
+  <p class="lede">Com a Selic média indo de %%SEL21%% em 2021 para %%SEL25%% em 2025, o que aconteceu com a alavancagem e a
+    cobertura de juros das companhias abertas não financeiras? A cobertura mediana (EBIT / despesas financeiras brutas) caiu de
+    %%COV21%% para %%COV25%% e a fatia abaixo de 1,5x subiu de %%ST21%% para %%ST25%%, enquanto a dívida líquida / EBITDA mediana
+    subiu menos, de %%ND21%% para %%ND25%%.</p>
+  <p class="muted">Análise educacional de demonstrações públicas (%%N_CY%% empresas-ano de %%N_FIRMS%% companhias, exercícios 2015–2025).
+    Não é rating, recomendação de crédito nem de investimento.</p>
+  <div class="byline"><span>%%AUTHOR%%</span><span>Atualizado em %%DATE%%</span><a href="%%GITHUB%%">Código e metodologia no GitHub</a></div>
+  <nav class="toc" aria-label="Sumário">
+    <a href="#distribuicao">Distribuição</a><a href="#empresa">Empresa</a><a href="#memos">Memorandos</a>
+    <a href="#como-ler">Como ler</a><a href="#metodologia">Metodologia</a><a href="#replicar">Como replicar</a>
+    <a href="#dados">Dados</a><a href="#limitacoes">Limitações</a><a href="#referencias">Referências</a>
+  </nav>
+</header>
+
+<section class="kpis" aria-label="Números principais">
+  <div class="kpi"><div class="label">Cobertura mediana</div><div class="value" data-kpi="cov">%%COV21%% → %%COV25%%</div>
+    <div class="note">EBIT / despesas financeiras brutas, exercícios 2021 → 2025</div></div>
+  <div class="kpi"><div class="label">Empresas com cobertura &lt; 1,5x</div><div class="value" data-kpi="stress">%%ST21%% → %%ST25%%</div>
+    <div class="note">Maior fatia desde 2017; em 2015–16 foi %%MAX1517%%</div></div>
+  <div class="kpi"><div class="label">Dívida líquida / EBITDA mediana</div><div class="value" data-kpi="nd">%%ND21%% → %%ND25%%</div>
+    <div class="note">Só empresas com EBITDA &gt; 0; dívida sem arrendamentos</div></div>
+</section>
+
+<h2 id="distribuicao">Distribuição por exercício</h2>
+<div class="panel">
+  <p class="panel-title">Cobertura de juros e alavancagem, mediana e intervalo interquartil</p>
+  <p class="panel-sub">Escolha o índice, o setor e o limite. Mediana, quartis e fatia além do limite são recalculados
+    a partir dos valores de cada empresa-ano embutidos na página.</p>
+  <div class="controls">
+    <label>Índice
+      <span class="seg" role="group" aria-label="Índice">
+        <button type="button" data-metric="cov" aria-pressed="true">Cobertura (EBIT / desp. fin.)</button>
+        <button type="button" data-metric="nd" aria-pressed="false">Dívida líquida / EBITDA</button>
+      </span></label>
+    <label for="sector">Setor <select id="sector"></select></label>
+    <label for="thr">Limite: <output id="thrOut" for="thr"></output>
+      <input type="range" id="thr" min="1" max="3" step="0.1" value="1.5"></label>
+  </div>
+  <p class="chart-title" id="titleA"></p>
+  <div class="legend" id="legA"></div>
+  <div class="chart" id="chartA"></div>
+  <p class="chart-title" id="titleB"></p>
+  <div class="chart" id="chartB"></div>
+  <p class="caption" id="capA"></p>
+</div>
+
+<h2 id="empresa">Consulta por empresa</h2>
+<div class="panel">
+  <p class="panel-title">Índices de uma companhia, ano a ano</p>
+  <p class="panel-sub">Busque pelo nome (nomes antigos também valem).</p>
+  <div class="controls">
+    <label for="q">Buscar <input type="search" id="q" placeholder="ex.: Neoenergia, Vibra, Sabesp" autocomplete="off"></label>
+    <label for="firm">Empresa <select id="firm"></select></label>
+    <span class="muted" id="qCount" aria-live="polite"></span>
+  </div>
+  <p class="muted" id="firmInfo"></p>
+  <div class="grid2">
+    <div><p class="chart-title">Cobertura (EBIT / desp. fin. brutas)</p><div class="chart" id="sparkC"></div></div>
+    <div><p class="chart-title">Dívida líquida / EBITDA</p><div class="chart" id="sparkN"></div></div>
+  </div>
+  <p class="caption">Fonte: CVM, DFP (dados abertos). DL/EBITDA não é definida com EBITDA ≤ 0; cobertura não é definida quando
+    só o resultado financeiro líquido é informado.</p>
+</div>
+
+<h2 id="memos">Memorandos de crédito: base, estresse e o seu cenário</h2>
+<div class="panel">
+  <p class="panel-title">Projeção 2026–2028 e a regra de visão de crédito</p>
+  <p class="panel-sub">Mesma conta de <code>src/projection.py</code>, refeita no navegador. "Base" e "Estresse" reproduzem
+    as tabelas de <code>results/</code>; mexa nos controles para criar o seu cenário.</p>
+  <div class="controls">
+    <label>Empresa
+      <span class="seg" role="group" aria-label="Empresa" id="memoSeg"></span></label>
+    <label for="preset">Cenário <select id="preset">
+      <option value="base">Base (regra)</option>
+      <option value="stress">Estresse (regra)</option>
+      <option value="custom">Personalizado</option>
+    </select></label>
+  </div>
+  <div class="controls">
+    <label for="g1">Crescimento da receita 2026: <output id="g1o"></output><input type="range" id="g1" min="-20" max="15" step="0.5"></label>
+    <label for="g23">Crescimento 2027–28: <output id="g23o"></output><input type="range" id="g23" min="-10" max="15" step="0.5"></label>
+    <label for="dm">Margem EBITDA vs. base: <output id="dmo"></output><input type="range" id="dm" min="-6" max="3" step="0.25"></label>
+    <label for="ds">Selic vs. trajetória base: <output id="dso"></output><input type="range" id="ds" min="-5" max="6" step="0.25"></label>
+  </div>
+  <div class="minis" id="memoMinis" aria-live="polite"></div>
+  <div class="legend">
+    <span><i class="ln" style="border-color:var(--s1)"></i>Histórico e caso base</span>
+    <span><i class="ln" style="border-color:var(--s2)"></i>Cenário selecionado</span>
+    <span><i class="ln d" style="border-color:var(--ink-3)"></i>Limites da regra</span>
+  </div>
+  <div class="grid2">
+    <div><p class="chart-title">Dívida líquida / EBITDA (x)</p><div class="chart" id="memoN"></div></div>
+    <div><p class="chart-title">EBIT / juros (x)</p><div class="chart" id="memoC"></div></div>
+  </div>
+  <p class="caption" id="memoLinks"></p>
+</div>
+
+<h2 id="como-ler">Como ler</h2>
+<p>No primeiro gráfico, a linha é a mediana do índice em cada exercício e a faixa vai do 1º ao 3º quartil; o segundo conta
+  quantas empresas ficam do lado ruim do limite. Em cobertura, menor é pior (abaixo de 1,0x o EBIT não paga as despesas
+  financeiras do ano); em DL/EBITDA, maior é pior. As fatias são altas porque as despesas financeiras das DFPs são brutas
+  (incluem correção monetária e variação cambial). A regressão acrescenta que empresas com mais dívida/ativo entram mais em
+  estresse no ano seguinte (+%%LEV10%% p.p. para cada 10 p.p. de dívida/ativo), mas a associação é entre empresas, não dentro
+  da mesma empresa. Nos memorandos, a visão de crédito oficial é a regra aplicada ao caso de estresse.</p>
+
+<h2 id="metodologia">Metodologia</h2>
+<p>Perguntas, regras de amostra, definições e regressão foram escritas antes da análise em
+  <a href="%%GITHUB%%/blob/main/docs/design.md"><code>docs/design.md</code></a>. Amostra: não financeiras, ativo ≥ R$ 50 mi,
+  receita &gt; 0, balanço fechando em 1%; consolidadas quando existem.</p>
+$$\frac{\text{DL}}{\text{EBITDA}} = \frac{\text{empréstimos e debêntures} - \text{caixa e aplicações}}{\text{EBIT} + \text{D\&A}}\ \ (\text{EBITDA} > 0)$$
+<p class="caption">Alavancagem: quantos anos de EBITDA pagariam a dívida líquida (dívida sem arrendamentos; D&amp;A da DVA).</p>
+$$\text{Cobertura} = \frac{\text{EBIT}}{\lvert\text{despesas financeiras brutas}\rvert},\qquad \text{estresse}_{it} = \mathbf{1}\left[\text{cobertura}_{it} < 1{,}5\right]$$
+<p class="caption">Quantas vezes o lucro operacional cobre as despesas financeiras; abaixo de 1,5x a empresa conta como "em estresse".</p>
+$$\text{estresse}_{it} = \beta_1\,\tfrac{\text{dívida}}{\text{ativo}}_{i,t-1} + \beta_2\,\text{CP}_{i,t-1} + \beta_3 \ln \text{ativo}_{i,t-1}
+  + \beta_4\,\text{margem}_{i,t-1} + \beta_5 \ln \text{cob.}_{i,t-1} + \gamma_t + \varepsilon_{it}$$
+<p class="caption">Modelo linear de probabilidade (empresas fora do estresse em \(t-1\)), efeitos fixos de ano, EP agrupados por empresa:
+  \(\beta_1\) = %%LEV%% (EP %%LEVSE%%; com efeito fixo de empresa, %%FE%%, EP %%FESE%%).</p>
+$$J_t = D_{t-1}\,(s_t + \text{spread}),\qquad D_t = \max(0,\ D_{t-1} - \text{FCL}_t)$$
+<p class="caption">Projeção dos memorandos: juros sobre a dívida de abertura à Selic \(s_t\) + spread; o fluxo de caixa livre
+  (EBITDA − IR − juros − investimento − dividendos) amortiza a dívida. Estresse: receita −10%, margem −3 p.p., Selic +3 p.p.
+  Regra: Fraca se pico DL/EBITDA &gt; 4,5x ou cobertura mínima &lt; 1,2x; Confortável se ≤ 3,0x, ≥ 2,0x e caixa ≥ dívida de CP; senão Atenção.</p>
+
+<h2 id="replicar">Como replicar</h2>
+<ol>
+  <li><strong>Ambiente.</strong> Python 3.11: <code>pip install -r requirements.txt</code>. Leia <code>docs/design.md</code> (o plano) e <code>src/config.py</code> (caminhos, URLs, mapa de contas e de setores).</li>
+  <li><strong>Baixar os dados</strong> com <code>src/download.py</code>: DFP, cadastro e FRE da CVM e a Selic do BCB vão para <code>data/raw/</code> (~140 MB, com cache). Comando: <code>python -m src.download</code>.</li>
+  <li><strong>Extrair as demonstrações</strong> com <code>src/extract.py</code>: lê os zips da DFP, fica com <code>ORDEM_EXERC = ÚLTIMO</code> e mapeia as contas (2.01.04, 2.02.01, 3.05, 3.06.02, 7.04.01…) numa linha por empresa-ano.</li>
+  <li><strong>Montar o painel</strong> com <code>src/ratios.py</code> (definições dos índices) e <code>src/panel.py</code> (regras de amostra, defasagens) → <code>data/processed/panel.parquet</code> e <code>sample_flow.csv</code>.</li>
+  <li><strong>Descrever</strong> com <code>src/descriptives.py</code>: medianas, quartis e fatias por ano e setor → <code>results/tables/ratios_by_year_median.csv</code>.</li>
+  <li><strong>Regressão</strong> com <code>src/regression.py</code> (<code>linearmodels.PanelOLS</code>) → <code>regression_main.csv</code>; depois <strong>memorandos</strong> com <code>src/projection.py</code> e <code>src/memo.py</code> (seleção por regra, base, estresse, MD e Excel).</li>
+  <li><strong>Rodar e conferir tudo:</strong> <code>python run_all.py &amp;&amp; python -m pytest -q</code> (as etapas 2–6 acima, em ordem, em poucos minutos); a página sai de <code>python site/build_site.py</code>.</li>
+</ol>
+<p class="muted">Tempo estimado: ~1 semana de estudo.</p>
+
+<h2 id="dados">Dados</h2>
+<ul>
+  <li><a href="https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/">CVM – DFP</a>: balanço, DRE, DFC e DVA; anual, exercícios 2014–2025 (2014 só para defasagens).</li>
+  <li><a href="https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv">CVM – cadastro</a>: setor (<code>SETOR_ATIV</code>, em 14 grupos); retrato atual.</li>
+  <li><a href="https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2025.zip">CVM – FRE 2025</a>: só memorandos (dívida emitida, controle).</li>
+  <li><a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.4189/dados?formato=json">BCB – SGS 4189</a>: Selic anualizada, mensal, 2013–2026 (média anual).</li>
+</ul>
+<p class="muted">Acesso em 29/12/2026. A CVM atualiza os arquivos quando as empresas reapresentam.</p>
+
+<h2 id="limitacoes">Limitações</h2>
+<div class="callout warn">
+  <ul>
+    <li><strong>Dupla contagem de grupos.</strong> Controladoras e controladas listadas arquivam DFP, então alguns grupos entram duas vezes; ~%%IND_PCT%% das empresas-ano usam demonstrações individuais.</li>
+    <li><strong>Memorandos.</strong> Os trechos sobre o negócio (controle, regulação) vêm de conhecimento público geral, não dos arquivos da CVM, e aguardam checagem do autor. A projeção é simples (sem capital de giro), e o rótulo da Vibra depende do choque de margem de −3 p.p.</li>
+    <li><strong>Despesas financeiras brutas</strong> incluem correção monetária, variação cambial e juros de arrendamento, então a cobertura é mais dura que EBIT / juros pagos.</li>
+    <li><strong>Arrendamentos.</strong> Desde 2019 o EBITDA é pós-IFRS 16, mas a dívida exclui arrendamentos: a alavancagem de quem arrenda muito fica subestimada.</li>
+    <li><strong>A regressão é descritiva.</strong> R² ≈ %%R2%%, e o efeito da alavancagem some com efeito fixo de empresa (%%FE%%, EP %%FESE%%).</li>
+  </ul>
+  <p>Lista completa no <a href="%%GITHUB%%#limitations">README</a>.</p>
+</div>
+
+<h2 id="referencias">Referências</h2>
+<ul>
+  <li>COMISSÃO DE VALORES MOBILIÁRIOS, 2026. <em>Portal de Dados Abertos: companhias abertas (DFP, FRE, cadastro)</em>. <a href="https://dados.cvm.gov.br/">dados.cvm.gov.br</a></li>
+  <li>BANCO CENTRAL DO BRASIL, 2026. <em>Sistema Gerenciador de Séries Temporais, série 4189 (Selic)</em>. <a href="https://www3.bcb.gov.br/sgspub/">www3.bcb.gov.br/sgspub</a></li>
+  <li>IFRS FOUNDATION, 2016. <em>IFRS 16 Leases</em> (no Brasil, CPC 06 (R2)).</li>
+  <li>ANGRIST, J. D.; PISCHKE, J.-S., 2009. <em>Mostly Harmless Econometrics</em>. Princeton University Press.</li>
+  <li>CAMERON, A. C.; MILLER, D. L., 2015. A practitioner's guide to cluster-robust inference. <em>Journal of Human Resources</em>, 50(2), 317–372.</li>
+</ul>
+
+<footer class="page">
+  <p>Todos os dados são públicos. Código sob licença MIT.</p>
+  <p>Construído com assistência de IA (Claude); o autor definiu as perguntas e conduziu o trabalho.</p>
+</footer>
+</main>
+
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+(function () {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/* ---------- formatting (pt-BR) ---------- */
+const NF = {};
+const nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d}));
+const ok = v => v !== null && v !== undefined && isFinite(v);
+const fx = (v, d = 2) => ok(v) ? nf(d).format(v) + "x" : "—";
+const fp = (v, d = 0) => ok(v) ? nf(d).format(v * 100) + "%" : "—";
+const fn = (v, d = 0) => ok(v) ? nf(d).format(v) : "—";
+const pp = v => (v > 0 ? "+" : v < 0 ? "−" : "") + nf(2).format(Math.abs(v)).replace(/,?0+$/, "").replace(/,$/, "") + " p.p.";
+const pct1 = v => (v < 0 ? "−" : "") + nf(1).format(Math.abs(v * 100)) + "%";
+
+/* ---------- tiny SVG helpers ---------- */
+function S(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function T(parent, x, y, txt, attrs) {
+  const e = S("text", Object.assign({x, y}, attrs || {}), parent);
+  e.textContent = txt;
+  return e;
+}
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+function niceStep(range, n) {
+  const raw = range / Math.max(1, n);
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function ticks(lo, hi, n) {
+  const st = niceStep(hi - lo || 1, n);
+  const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, out = [];
+  for (let v = a; v <= b + st / 2; v += st) out.push(+v.toFixed(10));
+  return out;
+}
+function tooltip(host) {
+  let t = host.querySelector(".tip");
+  if (!t) { t = document.createElement("div"); t.className = "tip"; host.appendChild(t); }
+  return {
+    show(title, rows, px, py) {
+      clear(t);
+      const h = document.createElement("div"); h.className = "t"; h.textContent = title; t.appendChild(h);
+      rows.forEach(r => {
+        const d = document.createElement("div"); d.className = "r";
+        const k = document.createElement("i"); k.className = "k"; k.style.borderColor = r.color || "transparent";
+        if (r.dash) k.style.borderTopStyle = "dashed";
+        const b = document.createElement("b"); b.textContent = r.v;
+        const s = document.createElement("span"); s.textContent = r.k;
+        d.append(k, b, s); t.appendChild(d);
+      });
+      t.style.display = "block";
+      const W = host.clientWidth, tw = t.offsetWidth;
+      let x = px + 14; if (x + tw > W) x = Math.max(0, px - tw - 14);
+      t.style.left = x + "px"; t.style.top = Math.max(0, py - 10) + "px";
+    },
+    hide() { t.style.display = "none"; }
+  };
+}
+
+/* ---------- line chart: series + optional band, reference lines, crosshair tooltip ---------- */
+function lineChart(host, o) {
+  clear(host);
+  const W = o.w, H = o.h, m = o.m;
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const xs = o.xs, x0 = xs[0], x1 = xs[xs.length - 1];
+  let vals = [];
+  o.series.forEach(s => s.vals.forEach(v => ok(v) && vals.push(v)));
+  if (o.band) [o.band.lo, o.band.hi].forEach(a => a.forEach(v => ok(v) && vals.push(v)));
+  (o.refs || []).forEach(r => vals.push(r.y));
+  (o.include || []).forEach(v => vals.push(v));
+  if (!vals.length) vals = [0, 1];
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (o.clip) { lo = Math.max(lo, o.clip[0]); hi = Math.min(hi, o.clip[1]); }
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const tk = ticks(lo, hi, o.nt || 4);
+  lo = tk[0]; hi = tk[tk.length - 1];
+  const sx = x => m.l + (x1 === x0 ? pw / 2 : (x - x0) / (x1 - x0) * pw);
+  const sy = y => m.t + ph - (Math.min(Math.max(y, lo), hi) - lo) / (hi - lo) * ph;
+  const svg = S("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria, tabindex: 0}, host);
+  tk.forEach(v => {
+    S("line", {x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: v === 0 ? "base" : "gridl"}, svg);
+    T(svg, m.l - 8, sy(v) + 4, o.yfmt(v), {"text-anchor": "end"});
+  });
+  const every = o.xevery || 1;
+  xs.forEach((x, i) => { if ((xs.length - 1 - i) % every === 0) T(svg, sx(x), H - m.b + 18, String(x), {"text-anchor": "middle"}); });
+  (o.vrefs || []).forEach(r => {
+    S("line", {x1: sx(r.x), x2: sx(r.x), y1: m.t, y2: m.t + ph, class: "ref"}, svg);
+    T(svg, sx(r.x) + 5, m.t + 10, r.label, {});
+  });
+  if (o.band) {
+    let d = "", up = [], dn = [];
+    xs.forEach((x, i) => { if (ok(o.band.lo[i]) && ok(o.band.hi[i])) { up.push([sx(x), sy(o.band.hi[i])]); dn.push([sx(x), sy(o.band.lo[i])]); } });
+    if (up.length) {
+      d = "M" + up.map(p => p.join(",")).join("L") + "L" + dn.reverse().map(p => p.join(",")).join("L") + "Z";
+      S("path", {d, fill: o.band.color, "fill-opacity": 0.12, stroke: "none"}, svg);
+    }
+  }
+  (o.refs || []).forEach(r => {
+    if (r.y < lo || r.y > hi) return;
+    S("line", {x1: m.l, x2: W - m.r, y1: sy(r.y), y2: sy(r.y), class: "ref"}, svg);
+    if (r.start) T(svg, m.l + 4, sy(r.y) - 5, r.label, {});
+    else T(svg, W - m.r, sy(r.y) - 5, r.label, {"text-anchor": "end"});
+  });
+  o.series.forEach(s => {
+    for (let i = 0; i < xs.length - 1; i++) {
+      const a = s.vals[i], b = s.vals[i + 1];
+      if (!ok(a) || !ok(b)) continue;
+      const dash = s.dashFrom !== undefined && i >= s.dashFrom;
+      S("line", {x1: sx(xs[i]), y1: sy(a), x2: sx(xs[i + 1]), y2: sy(b), stroke: s.color, "stroke-width": 2,
+        "stroke-linecap": "round", "stroke-dasharray": dash ? "5 4" : "none"}, svg);
+    }
+    if (s.dots !== false) s.vals.forEach((v, i) => {
+      if (!ok(v) || (s.dotFrom !== undefined && i < s.dotFrom)) return;
+      S("circle", {cx: sx(xs[i]), cy: sy(v), r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2}, svg);
+    });
+    if (s.end) {
+      let j = s.vals.length - 1; while (j >= 0 && !ok(s.vals[j])) j--;
+      if (j >= 0) T(svg, sx(xs[j]) + 9, sy(s.vals[j]) + 4, s.end(s.vals[j]), {class: "lbl"});
+    }
+  });
+  const xh = S("line", {y1: m.t, y2: m.t + ph, class: "xhair", visibility: "hidden"}, svg);
+  const tip = tooltip(host);
+  const hit = S("rect", {x: m.l - 10, y: m.t, width: pw + 20, height: ph, fill: "transparent"}, svg);
+  let cur = -1;
+  function showAt(i) {
+    cur = Math.max(0, Math.min(xs.length - 1, i));
+    const X = sx(xs[cur]);
+    xh.setAttribute("x1", X); xh.setAttribute("x2", X); xh.setAttribute("visibility", "visible");
+    const sc = svg.getBoundingClientRect().width / W;
+    tip.show(o.tipTitle ? o.tipTitle(xs[cur]) : String(xs[cur]), o.tip(cur), X * sc, m.t * sc);
+  }
+  function hide() { xh.setAttribute("visibility", "hidden"); tip.hide(); }
+  hit.addEventListener("pointermove", ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
+    let best = 0, bd = Infinity;
+    xs.forEach((v, i) => { const dd = Math.abs(sx(v) - x); if (dd < bd) { bd = dd; best = i; } });
+    showAt(best);
+  });
+  hit.addEventListener("pointerleave", hide);
+  svg.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowRight") { showAt(cur + 1); ev.preventDefault(); }
+    if (ev.key === "ArrowLeft") { showAt(cur < 0 ? xs.length - 1 : cur - 1); ev.preventDefault(); }
+  });
+  svg.addEventListener("focus", () => showAt(cur < 0 ? xs.length - 1 : cur));
+  svg.addEventListener("blur", hide);
+}
+
+/* ---------- column chart (shares 0..1) with per-bar hover/focus ---------- */
+function colChart(host, o) {
+  clear(host);
+  const W = o.w, H = o.h, m = o.m, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const n = o.xs.length, band = pw / n, bw = Math.min(24, band * 0.6);
+  const tk = [0, 0.25, 0.5, 0.75, 1];
+  const sy = v => m.t + ph - v * ph;
+  const svg = S("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria}, host);
+  tk.forEach(v => { S("line", {x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: v === 0 ? "base" : "gridl"}, svg);
+    T(svg, m.l - 8, sy(v) + 4, fp(v), {"text-anchor": "end"}); });
+  const tip = tooltip(host);
+  o.xs.forEach((x, i) => {
+    const cx = m.l + band * (i + 0.5), v = o.vals[i];
+    if ((n - 1 - i) % (o.xevery || 1) === 0) T(svg, cx, H - m.b + 18, String(x), {"text-anchor": "middle"});
+    if (!ok(v)) return;
+    const y = sy(v), h = m.t + ph - y, r = Math.min(4, h), xl = cx - bw / 2;
+    const hitR = S("rect", {x: cx - band / 2, y: m.t, width: band, height: ph, fill: "transparent", class: "hit", tabindex: 0,
+      "aria-label": o.tipTitle(x) + ": " + fp(v, 1)}, svg);
+    const d = h <= 0 ? "" : `M${xl},${m.t + ph}V${y + r}Q${xl},${y} ${xl + r},${y}H${xl + bw - r}Q${xl + bw},${y} ${xl + bw},${y + r}V${m.t + ph}Z`;
+    const bar = S("path", {d, fill: o.color, class: "bar"}, svg);
+    if (o.labelIdx.includes(i)) T(svg, cx, y - 7, fp(v), {"text-anchor": "middle", class: "lbl"});
+    const sc = () => svg.getBoundingClientRect().width / W;
+    const on = () => { bar.classList.add("on"); tip.show(o.tipTitle(x), o.tip(i), cx * sc(), y * sc()); };
+    const off = () => { bar.classList.remove("on"); tip.hide(); };
+    hitR.addEventListener("pointerenter", on); hitR.addEventListener("pointerleave", off);
+    hitR.addEventListener("focus", on); hitR.addEventListener("blur", off);
+  });
+  if (o.ref !== undefined) S("line", {x1: m.l, x2: W - m.r, y1: sy(o.ref), y2: sy(o.ref), class: "ref"}, svg);
+}
+
+function legend(el, items) {
+  clear(el);
+  items.forEach(it => {
+    const s = document.createElement("span"), k = document.createElement("i");
+    k.className = it.type === "band" ? "sw" : "ln" + (it.dash ? " d" : "");
+    if (it.type === "band") { k.style.background = it.color; k.style.opacity = 0.25; } else k.style.borderColor = it.color;
+    s.append(k, document.createTextNode(it.label)); el.appendChild(s);
+  });
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- data access ---------- */
+const FY = D.fy, NROW = FY.y.length, YEARS = D.years;
+const rowsByYear = {}; YEARS.forEach(y => rowsByYear[y] = []);
+const rowsByFirm = D.firms.map(() => []);
+for (let i = 0; i < NROW; i++) { rowsByYear[FY.y[i]].push(i); rowsByFirm[FY.f[i]].push(i); }
+function quant(sorted, p) {   // linear interpolation, same as pandas/numpy default
+  if (!sorted.length) return null;
+  const h = (sorted.length - 1) * p, a = Math.floor(h), b = Math.ceil(h);
+  return sorted[a] + (sorted[b] - sorted[a]) * (h - a);
+}
+
+/* ---------- panel 1 + 2: distribution by year, sector filter, threshold ---------- */
+const st = {metric: "cov", sector: -1, thr: {cov: 1.5, nd: 3.0}};
+const SLIDER = {cov: {min: 1, max: 3, step: 0.1}, nd: {min: 1, max: 6, step: 0.25}};
+const secSel = document.getElementById("sector");
+(function () {
+  const o = document.createElement("option"); o.value = -1; o.textContent = "Todos os setores"; secSel.appendChild(o);
+  const cnt = D.sectors.map(() => 0); D.firms.forEach(f => cnt[f.s]++);
+  D.sectors.map((s, i) => [s, i]).sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).forEach(([s, i]) => {
+    const op = document.createElement("option"); op.value = i; op.textContent = `${s} (${cnt[i]} empresas)`; secSel.appendChild(op);
+  });
+})();
+function distStats() {
+  const key = st.metric === "cov" ? "c" : "n", thr = st.thr[st.metric];
+  return YEARS.map(y => {
+    const rows = rowsByYear[y].filter(i => st.sector < 0 || D.firms[FY.f[i]].s === st.sector);
+    const v = rows.map(i => FY[key][i]).filter(ok).sort((a, b) => a - b);
+    let k, n;
+    if (st.metric === "cov") { n = v.length; k = v.filter(x => x < thr).length; }
+    else { n = rows.length; k = rows.filter(i => (ok(FY.n[i]) && FY.n[i] > thr) || FY.x[i] === 1).length; }
+    return {y, med: quant(v, 0.5), p25: quant(v, 0.25), p75: quant(v, 0.75), nv: v.length, n, k, share: n ? k / n : null};
+  });
+}
+function renderDist() {
+  const s = distStats(), isCov = st.metric === "cov", thr = st.thr[st.metric];
+  const selic = D.selic, s1 = css("--s1");
+  const name = isCov ? "Cobertura (EBIT / desp. fin. brutas)" : "Dívida líquida / EBITDA";
+  const secName = st.sector < 0 ? "todas as empresas" : D.sectors[st.sector];
+  document.getElementById("titleA").textContent = `${name}: mediana e quartis, ${secName}`;
+  legend(document.getElementById("legA"), [{label: "Mediana", color: s1}, {label: "Intervalo interquartil (25%–75%)", color: s1, type: "band"},
+    {label: `Limite ${fx(thr, isCov ? 1 : 2)}`, color: css("--ink-3"), dash: true}]);
+  const small = window.innerWidth < 640;
+  lineChart(document.getElementById("chartA"), {
+    w: small ? 340 : 900, h: small ? 250 : 300, m: {l: 40, r: small ? 46 : 64, t: 16, b: 28}, xs: YEARS, xevery: small ? 2 : 1,
+    series: [{vals: s.map(d => d.med), color: s1, end: v => fx(v)}],
+    band: {lo: s.map(d => d.p25), hi: s.map(d => d.p75), color: s1},
+    refs: [{y: thr, label: "limite " + fx(thr, isCov ? 1 : 2)}], include: [0], clip: [-10, 25],
+    vrefs: [{x: 2018.5, label: "IFRS 16"}],
+    yfmt: v => nf(Math.abs(v) < 10 && v % 1 ? 1 : 0).format(v) + "x",
+    aria: `${name}, mediana e intervalo interquartil por exercício, 2015 a 2025, ${secName}`,
+    tipTitle: y => "Exercício " + y,
+    tip: i => [{k: "mediana", v: fx(s[i].med), color: s1}, {k: "3º quartil", v: fx(s[i].p75)}, {k: "1º quartil", v: fx(s[i].p25)},
+      {k: "empresas com o índice definido", v: fn(s[i].nv)}, {k: "Selic média", v: nf(1).format(selic[i]) + "%"}]
+  });
+  const shareTxt = isCov ? `com cobertura abaixo de ${fx(thr, 1)}` : `com DL/EBITDA acima de ${fx(thr)} (ou EBITDA ≤ 0 e dívida líquida > 0)`;
+  document.getElementById("titleB").textContent = `Fatia das empresas ${shareTxt}`;
+  const i21 = YEARS.indexOf(2021), i25 = YEARS.indexOf(2025);
+  colChart(document.getElementById("chartB"), {
+    w: small ? 340 : 900, h: small ? 180 : 210, m: {l: 40, r: small ? 46 : 64, t: 20, b: 28}, xs: YEARS, xevery: small ? 2 : 1, vals: s.map(d => d.share),
+    color: s1, labelIdx: [i21, i25], aria: `Fatia das empresas ${shareTxt}, por exercício`,
+    tipTitle: y => "Exercício " + y,
+    tip: i => [{k: shareTxt.replace(/^com /, ""), v: fp(s[i].share, 1), color: s1}, {k: "empresas", v: `${s[i].k} de ${s[i].n}`}]
+  });
+  const minN = Math.min(...s.map(d => d.nv));
+  document.getElementById("capA").textContent =
+    `Fonte: CVM, DFP (dados abertos); BCB, SGS 4189. ${isCov ? "Cobertura definida quando há despesas financeiras brutas informadas; a fatia usa essas empresas no denominador." : "DL/EBITDA só com EBITDA > 0; a fatia usa todas as empresas do ano no denominador."} ` +
+    `Linha tracejada vertical: início do IFRS 16 (2019). ${minN < 15 ? `Amostra pequena: ${minN} empresas no ano com menos dados.` : ""}`;
+}
+const thrEl = document.getElementById("thr"), thrOut = document.getElementById("thrOut");
+function syncThr() {
+  const c = SLIDER[st.metric]; Object.assign(thrEl, {min: c.min, max: c.max, step: c.step});
+  thrEl.value = st.thr[st.metric]; thrOut.textContent = fx(st.thr[st.metric], st.metric === "cov" ? 1 : 2);
+}
+document.querySelectorAll("[data-metric]").forEach(b => b.addEventListener("click", () => {
+  st.metric = b.dataset.metric;
+  document.querySelectorAll("[data-metric]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  syncThr(); renderDist();
+}));
+secSel.addEventListener("change", () => { st.sector = +secSel.value; renderDist(); });
+thrEl.addEventListener("input", () => { st.thr[st.metric] = +thrEl.value; syncThr(); renderDist(); });
+
+/* ---------- panel 3: company lookup ---------- */
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const firmKey = D.firms.map(f => norm(f.n + " " + f.a));
+const qEl = document.getElementById("q"), firmSel = document.getElementById("firm");
+function fillFirms(q) {
+  const nq = norm(q.trim());
+  const idx = D.firms.map((f, i) => i).filter(i => !nq || firmKey[i].includes(nq));
+  const keep = firmSel.value;
+  clear(firmSel);
+  idx.forEach(i => { const o = document.createElement("option"); o.value = i;
+    o.textContent = D.firms[i].n; firmSel.appendChild(o); });
+  document.getElementById("qCount").textContent = idx.length === D.firms.length ? `${idx.length} empresas` :
+    `${idx.length} encontrada${idx.length === 1 ? "" : "s"}`;
+  if (idx.map(String).includes(keep) && !nq) firmSel.value = keep;
+  return idx;
+}
+function renderFirm() {
+  const f = +firmSel.value; if (!(f >= 0)) return;
+  const F = D.firms[f], rows = rowsByFirm[f];
+  document.getElementById("firmInfo").textContent = `${F.n} · ${D.sectors[F.s]}` + (F.a ? ` · também arquivou como: ${F.a}` : "");
+  const yv = (key) => YEARS.map(y => { const i = rows.find(r => FY.y[r] === y); return i === undefined ? null : FY[key][i]; });
+  const s1 = css("--s1"), small = window.innerWidth < 640;
+  const spark = (el, key, refs, label) => lineChart(el, {w: small ? 330 : 420, h: small ? 140 : 150, m: {l: 40, r: 52, t: 12, b: 26}, xs: YEARS, xevery: small ? 3 : 2, nt: 3,
+    series: [{vals: yv(key), color: s1, end: v => fx(v)}], refs, include: [0], clip: key === "c" ? [-5, 20] : [-5, 20],
+    yfmt: v => nf(0).format(v) + "x", aria: `${label} de ${F.n} por exercício`, tipTitle: y => "Exercício " + y,
+    tip: i => [{k: label, v: fx(yv(key)[i]), color: s1}]});
+  spark(document.getElementById("sparkC"), "c", [{y: 1.5, label: "1,5x", start: true}], "cobertura");
+  spark(document.getElementById("sparkN"), "n", [], "DL/EBITDA");
+}
+qEl.addEventListener("input", () => { const idx = fillFirms(qEl.value); if (idx.length) { firmSel.value = idx[0]; } renderFirm(); });
+firmSel.addEventListener("change", renderFirm);
+
+/* ---------- panel 4: memo projection (port of src/projection.py) ---------- */
+/*PROJ_START*/
+function project(b, a) {
+  const r = [{revenue: b.revenue, ebitda: b.ebitda, da: b.da, ebit: b.ebit, interest: b.fin_exp_abs, net_income: b.net_income,
+    gross_debt: b.gross_debt, cash: b.cash_total, net_debt: b.gross_debt - b.cash_total,
+    nd_ebitda: (b.gross_debt - b.cash_total) / b.ebitda, coverage: b.ebit / b.fin_exp_abs, fcf: null}];
+  for (let i = 0; i < 3; i++) {
+    const p = r[i];
+    const rev = p.revenue * (1 + a.growth[i]);
+    const ebitda = rev * a.margin;
+    const da = rev * a.da;
+    const ebit = ebitda - da;
+    const selic = a.selic[i];
+    const cod = selic + a.spread;
+    const interest = p.gross_debt * cod;
+    const inc = p.cash * selic * a.cy;
+    const pretax = ebit - interest + inc;
+    const tax = Math.max(0, pretax) * a.tax;
+    const ni = pretax - tax;
+    const inv = rev * a.inv;
+    const div = Math.max(0, ni) * a.payout;
+    const fcf = ebitda - tax - interest + inc - inv - div;
+    const gd = Math.max(0, p.gross_debt - fcf);
+    const cash = p.cash + Math.max(0, fcf - p.gross_debt);
+    r.push({revenue: rev, ebitda, da, ebit, selic, cost_of_debt: cod, interest, interest_income: inc, pretax, tax,
+      net_income: ni, investing: inv, dividends: div, fcf, gross_debt: gd, cash, net_debt: gd - cash,
+      nd_ebitda: (gd - cash) / ebitda, coverage: interest ? ebit / interest : NaN});
+  }
+  return r;
+}
+function creditView(r, cash2025, stDebt2025) {
+  const pr = r.slice(1);
+  const nd = pr.map(x => x.nd_ebitda).filter(v => !isNaN(v));
+  const cov = pr.map(x => x.coverage).filter(v => !isNaN(v));
+  const peak = pr.some(x => x.ebitda <= 0) ? Infinity : Math.max(...nd);
+  const minCov = Math.min(...cov);
+  const liq = cash2025 >= stDebt2025;
+  let view;
+  if (peak > 4.5 || minCov < 1.2) view = "Weak";
+  else if (peak <= 3.0 && minCov >= 2.0 && liq) view = "Comfortable";
+  else view = "Watch";
+  return {view, peak, minCov, liq};
+}
+function assumptions(A, sc) {   // sc: {g1, g23, dm, ds} applied to the base assumptions
+  return {growth: [sc.g1, sc.g23, sc.g23], margin: A.margin + sc.dm, da: A.da, selic: A.selic.map(s => s + sc.ds),
+    spread: A.spread, inv: A.inv, cy: A.cy, tax: A.tax, payout: A.payout};
+}
+function presets(M) {
+  const A = M.a, S0 = A.stress;
+  return {
+    base: {g1: A.growth[0], g23: A.growth[1], dm: 0, ds: 0},
+    stress: {g1: S0.g1, g23: S0.g23, dm: S0.dm, ds: S0.ds}
+  };
+}
+/*PROJ_END*/
+const VIEW_PT = {Comfortable: "Confortável", Watch: "Atenção", Weak: "Fraca"};
+const ms = {memo: 0, preset: "stress", sc: null};
+const memoSeg = document.getElementById("memoSeg"), presetSel = document.getElementById("preset");
+D.memos.forEach((M, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = M.short;
+  b.setAttribute("aria-pressed", i === 0); b.addEventListener("click", () => { ms.memo = i;
+    memoSeg.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", j === i)); applyPreset(ms.preset === "custom" ? "stress" : ms.preset); });
+  memoSeg.appendChild(b); });
+const SL = {g1: [100, v => pct1(v)], g23: [100, v => pct1(v)], dm: [100, v => pp(v * 100)], ds: [100, v => pp(v * 100)]};
+function syncSliders() {
+  const M = D.memos[ms.memo];
+  const dmMin = -Math.min(6, Math.floor((M.a.margin * 100 - 0.5) * 4) / 4);
+  document.getElementById("dm").min = dmMin;
+  for (const k in SL) { document.getElementById(k).value = ms.sc[k] * SL[k][0]; document.getElementById(k + "o").textContent = SL[k][1](ms.sc[k]); }
+}
+function applyPreset(name) {
+  ms.preset = name; presetSel.value = name;
+  if (name !== "custom") ms.sc = Object.assign({}, presets(D.memos[ms.memo])[name]);
+  syncSliders(); renderMemo();
+}
+presetSel.addEventListener("change", () => applyPreset(presetSel.value));
+Object.keys(SL).forEach(k => document.getElementById(k).addEventListener("input", ev => {
+  ms.sc[k] = +ev.target.value / SL[k][0]; ms.preset = "custom"; presetSel.value = "custom";
+  document.getElementById(k + "o").textContent = SL[k][1](ms.sc[k]); renderMemo();
+}));
+function mini(el, label, value) {
+  const d = document.createElement("div"); d.className = "mini";
+  const l = document.createElement("div"); l.className = "label"; l.textContent = label;
+  const v = document.createElement("div"); v.className = "value";
+  if (value instanceof Node) v.appendChild(value); else v.textContent = value;
+  d.append(l, v); el.appendChild(d);
+}
+function renderMemo() {
+  const M = D.memos[ms.memo];
+  const base = project(M.base0, assumptions(M.a, presets(M).base));
+  const r = project(M.base0, assumptions(M.a, ms.sc));
+  const cv = creditView(r, M.base0.cash_total, M.st_debt_2025);
+  const el = document.getElementById("memoMinis"); clear(el);
+  mini(el, "Pico DL/EBITDA 2026–28", cv.peak === Infinity ? "EBITDA ≤ 0" : fx(cv.peak));
+  mini(el, "Cobertura mínima 2026–28", fx(cv.minCov));
+  mini(el, "Caixa ≥ dívida de CP (2025)", (cv.liq ? "sim" : "não") + " (" + fx(M.base0.cash_total / M.st_debt_2025) + ")");
+  const badge = document.createElement("span"); badge.className = "badge" + (cv.view === "Weak" ? " warn" : "");
+  badge.textContent = VIEW_PT[cv.view]; mini(el, "Visão pela regra", badge);
+  const xs = M.hist.years.concat(M.proj_years.slice(1));
+  const s1 = css("--s1"), s2 = css("--s2"), nh = M.hist.years.length;
+  const hb = (h, key) => h.concat(base.slice(1).map(x => x[key]));
+  const scen = key => M.hist.years.map((y, i) => i === nh - 1 ? r[0][key] : null).concat(r.slice(1).map(x => x[key]));
+  const fin = v => ok(v) ? v : null;
+  const small = window.innerWidth < 640;
+  const chart = (el, key, hist, refs, label, clip) => lineChart(el, {w: small ? 330 : 440, h: small ? 220 : 250, xevery: small ? 2 : 1, m: {l: 44, r: 16, t: 14, b: 26}, xs, nt: 4,
+    series: [{vals: hb(hist, key).map(fin), color: s1, dashFrom: nh - 1},
+      {vals: scen(key).map(fin), color: s2, dotFrom: nh}],
+    refs, include: [0], clip, yfmt: v => nf(Math.abs(v) < 10 && v % 1 ? 1 : 0).format(v) + "x",
+    aria: `${label} de ${M.short}: histórico 2021–2025 e projeção 2026–2028`,
+    tipTitle: y => (y <= 2025 ? "Exercício " : "Projeção ") + y,
+    tip: i => { const out = [{k: i < nh ? "histórico" : "caso base", v: fx(hb(hist, key)[i]), color: s1, dash: i >= nh}];
+      if (i >= nh - 1) out.push({k: "cenário", v: fx(scen(key)[i]), color: s2}); return out; }});
+  chart(document.getElementById("memoN"), "nd_ebitda", M.hist.nd, [{y: 3.0, label: "3,0x"}, {y: 4.5, label: "4,5x"}], "Dívida líquida / EBITDA", [-2, 15]);
+  chart(document.getElementById("memoC"), "coverage", M.hist.cov, [{y: 2.0, label: "2,0x"}, {y: 1.2, label: "1,2x"}], "EBIT / juros", [-2, 8]);
+}
+function renderMemoLinks() {
+  const lk = document.getElementById("memoLinks"); clear(lk);
+  lk.appendChild(document.createTextNode("2021–2025: como arquivado (juros = despesas financeiras brutas); 2026–2028: projeção. Fonte: CVM (DFP, FRE), BCB (SGS 4189); cálculo do autor. Visão oficial (estresse): " +
+    D.memos.map(M => `${M.short} ${VIEW_PT[M.view_stress]}`).join(", ") + ". Memorandos completos: "));
+  D.memos.forEach((M, i) => {
+    const a = document.createElement("a"); a.href = M.md; a.textContent = `${M.short} (${M.sector.toLowerCase()})`;
+    const x = document.createElement("a"); x.href = M.xlsx; x.textContent = "planilha";
+    lk.append(a, document.createTextNode(", "), x, document.createTextNode(i ? ". " : "; "));
+  });
+}
+
+/* ---------- init ---------- */
+syncThr(); renderDist();
+fillFirms("");
+const neo = D.firms.findIndex(f => f.n === D.memos[0].name); if (neo >= 0) firmSel.value = neo;
+renderFirm();
+renderMemoLinks();
+applyPreset("stress");
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { renderDist(); renderFirm(); renderMemo(); }, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderDist(); renderFirm(); renderMemo(); });
+})();
+</script>
+</body>
+</html>
